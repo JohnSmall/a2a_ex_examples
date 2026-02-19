@@ -65,7 +65,7 @@ defmodule A2AExExamples.DataViz do
       ServerHelper.subheader("Step 1: Sending data to Analyst Agent")
       IO.puts("Dataset: #{count_rows()} rows of quarterly sales data")
 
-      {:ok, analysis_result} = ServerHelper.send_message(analyst_url, analyst_prompt(question))
+      analysis_result = ServerHelper.send_message!(analyst_url, analyst_prompt(question))
       analysis_text = ServerHelper.extract_text(analysis_result)
 
       IO.puts("Analysis received (#{String.length(analysis_text)} chars)")
@@ -77,7 +77,7 @@ defmodule A2AExExamples.DataViz do
       # Step 2: Send analysis to visualizer
       ServerHelper.subheader("Step 2: Sending analysis to Visualizer Agent")
 
-      {:ok, viz_result} = ServerHelper.send_message(viz_url, viz_prompt(question, analysis_text))
+      viz_result = ServerHelper.send_message!(viz_url, viz_prompt(question, analysis_text))
       viz_text = ServerHelper.extract_text(viz_result)
 
       IO.puts("Visualization spec received (#{String.length(viz_text)} chars)")

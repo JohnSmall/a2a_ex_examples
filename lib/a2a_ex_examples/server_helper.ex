@@ -110,6 +110,22 @@ defmodule A2AExExamples.ServerHelper do
   end
 
   @doc """
+  Like `send_message/2` but raises with a descriptive message on failure.
+  """
+  def send_message!(url, text) do
+    case send_message(url, text) do
+      {:ok, result} ->
+        result
+
+      {:error, %Req.TransportError{reason: reason}} ->
+        raise "Failed to reach agent at #{url}: #{inspect(reason)}"
+
+      {:error, reason} ->
+        raise "Agent request failed: #{inspect(reason)}"
+    end
+  end
+
+  @doc """
   Extracts all text content from a completed task result (map with string keys).
   """
   def extract_text(task_result) do

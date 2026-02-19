@@ -58,7 +58,7 @@ defmodule A2AExExamples.CodeReview do
     ServerHelper.subheader("Maximum rounds (#{@max_rounds}) reached")
     IO.puts("Requesting final code from developer...")
 
-    {:ok, result} = ServerHelper.send_message(dev_url, final_prompt(prompt))
+    result = ServerHelper.send_message!(dev_url, final_prompt(prompt))
     code = ServerHelper.extract_text(result)
 
     ServerHelper.subheader("Final Code (after #{@max_rounds} rounds)")
@@ -73,7 +73,7 @@ defmodule A2AExExamples.CodeReview do
         do: initial_dev_prompt(prompt),
         else: prompt
 
-    {:ok, dev_result} = ServerHelper.send_message(dev_url, dev_prompt)
+    dev_result = ServerHelper.send_message!(dev_url, dev_prompt)
     code = ServerHelper.extract_text(dev_result)
 
     IO.puts("Developer produced code (#{String.length(code)} chars)")
@@ -81,7 +81,7 @@ defmodule A2AExExamples.CodeReview do
 
     # Send to reviewer
     ServerHelper.subheader("Round #{round}/#{@max_rounds}: Reviewer")
-    {:ok, review_result} = ServerHelper.send_message(reviewer_url, review_prompt(code))
+    review_result = ServerHelper.send_message!(reviewer_url, review_prompt(code))
     feedback = ServerHelper.extract_text(review_result)
 
     IO.puts("Reviewer feedback (#{String.length(feedback)} chars)")

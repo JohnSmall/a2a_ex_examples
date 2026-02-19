@@ -83,24 +83,35 @@ agent = %ADK.Agent.LlmAgent{
 
 ### Sending Messages Between Agents
 ```elixir
-{:ok, result} = ServerHelper.send_message(agent_url, "Your prompt here")
+# Raising variant (preferred in examples — gives clear error on failure):
+result = ServerHelper.send_message!(agent_url, "Your prompt here")
 text = ServerHelper.extract_text(result)
 # result is a map with "status", "artifacts", "id", etc.
+
+# Non-raising variant (for custom error handling):
+{:ok, result} = ServerHelper.send_message(agent_url, "Your prompt here")
 ```
 
 ## Configuration
 
 - `ANTHROPIC_API_KEY` (required) — Claude API key
 - `ANTHROPIC_MODEL` (optional) — Model name, defaults to `claude-sonnet-4-5-20250929`
+- `config :opentelemetry, traces_exporter: :none` — Set in `config/config.exs` to suppress OTLP exporter warnings. The transitive `opentelemetry` dependency (via `adk_ex`) defaults to the `opentelemetry_exporter` module which is not included. Without this config, repeated warnings are logged every 5 seconds.
 
 ## Current Status
 
-- All three examples compile cleanly
-- Not yet tested with live API calls (needs ANTHROPIC_API_KEY)
+- All three examples compile and run cleanly (zero warnings)
+- Tested end-to-end with live Claude API calls (research_report example verified working)
 - Future work: mix models (Codex, Gemini, Claude) for cross-provider A2A interop
+
+## Design Decisions
+
+- **`send_message!` over pattern matching**: Examples use `ServerHelper.send_message!/2` (raising variant) rather than `{:ok, result} = ServerHelper.send_message(...)`. The bare pattern match produces an opaque `MatchError` on failure; the raising variant gives descriptive messages like `"Failed to reach agent at http://...: :timeout"`. The non-raising `send_message/2` is still available for custom error handling.
+- **OTLP exporter disabled**: The `opentelemetry` library (transitive dep via `adk_ex`) tries to load `opentelemetry_exporter` by default. Since that module isn't a dependency, we set `traces_exporter: :none` in config to suppress warnings. Users who want telemetry can override this in their own config.
 
 ## Critical Rules
 
 1. **ServerHelper.start_agent_server** uses port 0 (random available port) — no hardcoded ports
 2. **Always stop servers** in `try/after` blocks to avoid port leaks
 3. **a2a_ex dependency**: Uses `{:adk_ex, path: "../adk_ex"}` — dep name must match app name
+4. **Use `send_message!` in examples**: Prefer the raising variant for clear error messages; reserve `send_message` for code that needs custom error handling

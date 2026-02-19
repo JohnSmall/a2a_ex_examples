@@ -43,7 +43,7 @@ defmodule A2AExExamples.ResearchReport do
 
       # Step 1: Send topic to researcher
       ServerHelper.subheader("Step 1: Sending topic to Researcher Agent")
-      {:ok, research_result} = ServerHelper.send_message(researcher_url, research_prompt(topic))
+      research_result = ServerHelper.send_message!(researcher_url, research_prompt(topic))
       research_text = ServerHelper.extract_text(research_result)
 
       IO.puts("Research findings received (#{String.length(research_text)} chars)")
@@ -51,7 +51,7 @@ defmodule A2AExExamples.ResearchReport do
 
       # Step 2: Send findings to writer
       ServerHelper.subheader("Step 2: Sending findings to Writer Agent")
-      {:ok, report_result} = ServerHelper.send_message(writer_url, writer_prompt(topic, research_text))
+      report_result = ServerHelper.send_message!(writer_url, writer_prompt(topic, research_text))
       report_text = ServerHelper.extract_text(report_result)
 
       IO.puts("Report state: #{report_result["status"]["state"]}")
